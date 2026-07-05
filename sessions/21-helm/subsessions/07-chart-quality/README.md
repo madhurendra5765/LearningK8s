@@ -4,33 +4,65 @@ This sub-session is part of 21-helm.
 
 ## Goal
 
-linting, schema, notes, chart testing.
+Check a chart before installing or sharing it.
 
-## App-Based Lab
+## Quality Checklist
 
-Use the existing training application as the example workload. The app is the same Flask/PostgreSQL or frontend/API service set used across this repository, so the Kubernetes concept is always shown against a real workload.
+- `helm lint` catches chart structure and template issues.
+- `helm template` proves the chart renders to Kubernetes YAML.
+- `kubectl apply --dry-run=client` checks rendered YAML with kubectl.
+- `values.schema.json` rejects invalid values early.
+- `NOTES.txt` tells learners what to do after install.
 
-If this folder contains YAML, apply it from the session root:
+## Schema File
 
-```bash
-kubectl apply -f subsessions/07-chart-quality/
+The chart already includes:
+
+```text
+subsessions/03-create-a-chart/message-board-chart/values.schema.json
 ```
 
-## Check
+This sub-session also keeps a copy of the same schema beside the README so
+learners can inspect the quality file independently.
+
+## Lint The Chart
 
 ```bash
-kubectl get all -A
-kubectl get events -A --sort-by=.lastTimestamp
+helm lint subsessions/03-create-a-chart/message-board-chart
 ```
 
-## Cleanup
+## Render And Validate YAML
+
+PowerShell:
 
 ```bash
-kubectl delete -f subsessions/07-chart-quality/ --ignore-not-found
+helm template mb-quality subsessions/03-create-a-chart/message-board-chart | kubectl apply --dry-run=client -f -
 ```
+
+## Test The Schema
+
+This should fail because replica count must be at least 1:
+
+```bash
+helm template mb-quality subsessions/03-create-a-chart/message-board-chart --set replicaCount=0
+```
+
+This should pass:
+
+```bash
+helm template mb-quality subsessions/03-create-a-chart/message-board-chart --set replicaCount=1
+```
+
+## Package The Chart
+
+```bash
+helm package subsessions/03-create-a-chart/message-board-chart --destination subsessions/07-chart-quality
+```
+
+The package file can be uploaded to a chart repository later.
 
 ## Review Prompts
 
-1. Which part of the training app is affected by this concept?
-2. Which Kubernetes object owns the desired state?
-3. What command proves the expected behavior?
+1. Which command catches chart-level problems?
+2. Which file validates bad values?
+3. Why should `NOTES.txt` exist in a beginner chart?

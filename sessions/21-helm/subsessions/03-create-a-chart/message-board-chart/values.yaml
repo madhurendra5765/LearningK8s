@@ -1,11 +1,17 @@
 replicaCount: 2
+
 image:
   repository: prashantdey/appk8stutorial
+  pullPolicy: IfNotPresent
   tag: "1.0"
+
 service:
+  type: ClusterIP
   port: 80
   targetPort: 5000
+
 databaseUrl: sqlite:////tmp/messages.db
+
 resources:
   requests:
     cpu: 50m

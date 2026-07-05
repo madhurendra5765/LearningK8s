@@ -4,33 +4,72 @@ This sub-session is part of 21-helm.
 
 ## Goal
 
-release lifecycle.
+Practice install, upgrade, history, rollback, and uninstall.
 
-## App-Based Lab
+## Install Version 1
 
-Use the existing training application as the example workload. The app is the same Flask/PostgreSQL or frontend/API service set used across this repository, so the Kubernetes concept is always shown against a real workload.
-
-If this folder contains YAML, apply it from the session root:
+Run from `sessions/21-helm`:
 
 ```bash
-kubectl apply -f subsessions/06-upgrade-and-rollback/
+helm install mb-release subsessions/03-create-a-chart/message-board-chart -n helm-release --create-namespace -f subsessions/04-values-files/values-dev.yaml
+helm history mb-release -n helm-release
+kubectl get deploy mb-release-message-board -n helm-release -o jsonpath="{.spec.replicas}"
 ```
 
-## Check
+Expected replica count:
+
+```text
+1
+```
+
+## Upgrade The Release
+
+Upgrade with stage values:
 
 ```bash
-kubectl get all -A
-kubectl get events -A --sort-by=.lastTimestamp
+helm upgrade mb-release subsessions/03-create-a-chart/message-board-chart -n helm-release -f subsessions/04-values-files/values-stage.yaml
+helm history mb-release -n helm-release
+kubectl get deploy mb-release-message-board -n helm-release -o jsonpath="{.spec.replicas}"
+```
+
+Expected replica count:
+
+```text
+2
+```
+
+## See What Changed
+
+```bash
+helm get values mb-release -n helm-release
+helm get manifest mb-release -n helm-release
+```
+
+## Roll Back
+
+Rollback to revision 1:
+
+```bash
+helm rollback mb-release 1 -n helm-release
+helm history mb-release -n helm-release
+kubectl get deploy mb-release-message-board -n helm-release -o jsonpath="{.spec.replicas}"
+```
+
+Expected replica count after rollback:
+
+```text
+1
 ```
 
 ## Cleanup
 
 ```bash
-kubectl delete -f subsessions/06-upgrade-and-rollback/ --ignore-not-found
+helm uninstall mb-release -n helm-release
+kubectl delete namespace helm-release --ignore-not-found
 ```
 
 ## Review Prompts
 
-1. Which part of the training app is affected by this concept?
-2. Which Kubernetes object owns the desired state?
-3. What command proves the expected behavior?
+1. Which command shows release revisions?
+2. What changed between revision 1 and revision 2?
+3. Why is rollback safer when chart values are committed to Git?

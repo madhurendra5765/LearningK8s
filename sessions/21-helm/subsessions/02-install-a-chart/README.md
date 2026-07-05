@@ -4,33 +4,70 @@ This sub-session is part of 21-helm.
 
 ## Goal
 
-install and inspect a release.
+Install a chart from a public repository and inspect the release lifecycle.
 
-## App-Based Lab
+## Why This Comes Before Creating A Chart
 
-Use the existing training application as the example workload. The app is the same Flask/PostgreSQL or frontend/API service set used across this repository, so the Kubernetes concept is always shown against a real workload.
+Before writing templates, learners should see what Helm does in a cluster:
 
-If this folder contains YAML, apply it from the session root:
+- downloads chart metadata from a repository;
+- renders Kubernetes YAML;
+- applies that YAML;
+- stores release history.
+
+## Install A Small Demo Chart
+
+Add the Bitnami chart repository:
 
 ```bash
-kubectl apply -f subsessions/02-install-a-chart/
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo update
 ```
 
-## Check
+Search for a simple chart:
 
 ```bash
-kubectl get all -A
-kubectl get events -A --sort-by=.lastTimestamp
+helm search repo bitnami/nginx
+```
+
+Install one release:
+
+```bash
+helm install web-demo bitnami/nginx -n helm-lab --create-namespace --set service.type=ClusterIP
+```
+
+## Inspect The Release
+
+```bash
+helm list -n helm-lab
+helm status web-demo -n helm-lab
+helm get values web-demo -n helm-lab
+helm get manifest web-demo -n helm-lab
+kubectl get all -n helm-lab
+```
+
+Important observation: `helm get manifest` shows the Kubernetes YAML Helm
+installed. Helm is still managing normal Kubernetes resources.
+
+## Upgrade With One Value
+
+Scale the demo release to 2 replicas:
+
+```bash
+helm upgrade web-demo bitnami/nginx -n helm-lab --set service.type=ClusterIP --set replicaCount=2
+helm history web-demo -n helm-lab
+kubectl get deploy -n helm-lab
 ```
 
 ## Cleanup
 
 ```bash
-kubectl delete -f subsessions/02-install-a-chart/ --ignore-not-found
+helm uninstall web-demo -n helm-lab
+kubectl delete namespace helm-lab --ignore-not-found
 ```
 
 ## Review Prompts
 
-1. Which part of the training app is affected by this concept?
-2. Which Kubernetes object owns the desired state?
-3. What command proves the expected behavior?
+1. Which command shows installed releases?
+2. Which command shows the rendered Kubernetes YAML?
+3. What changed after `helm upgrade`?

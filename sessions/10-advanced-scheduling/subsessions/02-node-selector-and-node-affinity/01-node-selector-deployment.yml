@@ -14,7 +14,8 @@ spec:
         app: node-selector-demo
     spec:
       nodeSelector:
-        training.k8s.io/node-role: scheduling-lab
+        # training.k8s.io/node-role: scheduling-lab
+        blog.xyz.com/pool: general
       containers:
         - name: web
           image: nginx:1.27-alpine

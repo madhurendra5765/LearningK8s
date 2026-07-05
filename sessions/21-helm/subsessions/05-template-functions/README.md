@@ -4,33 +4,63 @@ This sub-session is part of 21-helm.
 
 ## Goal
 
-conditionals, loops, helpers.
+Use a few common Helm template functions without losing readability.
 
-## App-Based Lab
+## Functions Already Used In The Chart
 
-Use the existing training application as the example workload. The app is the same Flask/PostgreSQL or frontend/API service set used across this repository, so the Kubernetes concept is always shown against a real workload.
+Open:
 
-If this folder contains YAML, apply it from the session root:
-
-```bash
-kubectl apply -f subsessions/05-template-functions/
+```text
+subsessions/03-create-a-chart/message-board-chart/templates/
 ```
 
-## Check
+You will see these patterns:
+
+- `include` reuses helper templates from `_helpers.tpl`.
+- `quote` wraps a value safely as a string.
+- `toYaml` turns a values object into YAML.
+- `nindent` indents generated YAML correctly.
+- `trunc` and `trimSuffix` keep names valid for Kubernetes.
+
+## Read The Helper File
+
+The chart keeps repeated labels in `_helpers.tpl`:
 
 ```bash
-kubectl get all -A
-kubectl get events -A --sort-by=.lastTimestamp
+cat subsessions/03-create-a-chart/message-board-chart/templates/_helpers.tpl
 ```
 
-## Cleanup
+The important helpers are:
+
+- `message-board.fullname`: creates release-specific names.
+- `message-board.labels`: creates shared object labels.
+- `message-board.selectorLabels`: creates stable selector labels.
+
+Selector labels are intentionally separate because changing selectors can break
+upgrades.
+
+## Render And Inspect Labels
 
 ```bash
-kubectl delete -f subsessions/05-template-functions/ --ignore-not-found
+helm template mb-demo subsessions/03-create-a-chart/message-board-chart
 ```
+
+Look for these labels in the output:
+
+```yaml
+app.kubernetes.io/name: message-board
+app.kubernetes.io/instance: mb-demo
+app.kubernetes.io/managed-by: Helm
+```
+
+## Beginner Rule
+
+Use template functions for repeated names, labels, optional blocks, and YAML
+formatting. Do not turn a first chart into a programming project. A readable
+template is better than a clever template.
 
 ## Review Prompts
 
-1. Which part of the training app is affected by this concept?
-2. Which Kubernetes object owns the desired state?
-3. What command proves the expected behavior?
+1. Why is `toYaml` useful for resources?
+2. Why should selector labels stay stable?
+3. Which helper controls the Service and Deployment names?

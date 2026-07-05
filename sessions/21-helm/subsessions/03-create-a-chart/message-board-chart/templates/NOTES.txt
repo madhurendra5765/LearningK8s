@@ -1,0 +1,7 @@
+Release {{ .Release.Name }} installed the message-board app.
+
+Check the workload:
+  kubectl get deploy,svc,pod -n {{ .Release.Namespace }}
+
+Open the app locally:
+  kubectl port-forward svc/{{ include "message-board.fullname" . }} 8080:{{ .Values.service.port }} -n {{ .Release.Namespace }}
